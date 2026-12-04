@@ -6,7 +6,7 @@ export type RouteState = {
   search: URLSearchParams;
 };
 
-const VALID_LAB_IDS: readonly LabId[] = ['waves', 'ecosystem', 'globe'];
+const VALID_LAB_IDS: readonly LabId[] = ['waves', 'ecosystem', 'globe', 'tides'];
 
 export function isLabId(value: string | null): value is LabId {
   return value !== null && VALID_LAB_IDS.includes(value as LabId);

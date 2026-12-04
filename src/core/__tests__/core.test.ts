@@ -3,6 +3,8 @@ import { createSeededRng } from '../math';
 import { buildEmbedSnippet, buildLabUrl, readRouteFromLocation } from '../urlState';
 import { computeDaylightHours, computeSolarDeclination, getCityStatus } from '../../labs/globe/cities';
 import { EcosystemEngine, ECOSYSTEM_DEFAULT_PARAMS } from '../../labs/ecosystem/engine';
+import { computeTideHeightM, TIDAL_PERIOD_HOURS, TidesEngine } from '../../labs/tides/engine';
+import { TIDE_DEFAULT_PARAMS } from '../../labs/tides/types';
 import { WavesEngine, WAVES_DEFAULT_PARAMS } from '../../labs/waves/engine';
 
 describe('URL state & embed helpers', () => {
@@ -83,5 +85,33 @@ describe('Globe astronomy & coastal city risk math', () => {
     expect(getCityStatus(2, 0)).toBe('risk');
     expect(getCityStatus(2, 5)).toBe('submerged');
     expect(getCityStatus(657, 66)).toBe('safe');
+  });
+});
+
+describe('TidesEngine Atlantic M2 tide & pollutant dispersion', () => {
+  it('completes a full M2 semi-diurnal cycle every 12.42 hours', () => {
+    const low = computeTideHeightM(0, 4.0);
+    const high = computeTideHeightM(TIDAL_PERIOD_HOURS / 2, 4.0);
+    const nextLow = computeTideHeightM(TIDAL_PERIOD_HOURS, 4.0);
+    expect(low).toBeCloseTo(-2.0, 2);
+    expect(high).toBeCloseTo(2.0, 2);
+    expect(nextLow).toBeCloseTo(-2.0, 2);
+  });
+
+  it('advects, diffuses, and strands pollutant stably over 12 simulated hours', () => {
+    const tides = new TidesEngine(120, 76);
+    tides.loadScene('ria');
+    const initial = tides.getMetrics(TIDE_DEFAULT_PARAMS);
+    expect(initial.inWaterMass).toBeGreaterThan(0);
+
+    for (let i = 0; i < 240; i++) {
+      tides.step(TIDE_DEFAULT_PARAMS, 0.05);
+    }
+
+    const after12h = tides.getMetrics(TIDE_DEFAULT_PARAMS);
+    expect(after12h.hoursElapsed).toBeGreaterThan(12);
+    expect(Number.isFinite(after12h.affectedAreaKm2)).toBe(true);
+    expect(after12h.inWaterPct + after12h.strandedPct + after12h.lostOrDecayedPct).toBeCloseTo(100, 1);
+    expect(after12h.history.length).toBeGreaterThan(10);
   });
 });

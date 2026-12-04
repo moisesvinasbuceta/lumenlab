@@ -1,6 +1,6 @@
 import type { ComponentType, LazyExoticComponent } from 'react';
 
-export type LabId = 'waves' | 'ecosystem' | 'globe';
+export type LabId = 'waves' | 'ecosystem' | 'globe' | 'tides';
 
 export type ControlOption = {
   value: string;

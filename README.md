@@ -13,10 +13,13 @@ Plataforma web modular construida en **React 19 + TypeScript + Vite** que reúne
 3. **Globo 3D Planetario *"¿Y si...?"* (`src/labs/globe/`)**
    - Escena **Three.js** con carga diferida (`React.lazy`) y **shaders GLSL** personalizados.
    - Mapa de elevación real generado a partir de polígonos Natural Earth (`world-atlas`), nivel del mar dinámico en GPU (`-120 m` a `+70 m`), balance esférico de tierra emergida, inclinación axial con trópicos/círculos polares dinámicos y vuelo de cámara a 16 ciudades costeras.
+4. **Mareas Atlánticas y Vertidos (`src/labs/tides/`)**
+   - Ecuación 2D de **Advección-Difusión-Reacción** (`∂C/∂t + u·∇C = D∇²C − kC`) acoplada a marea semidiurna astronómica $M_2$ ($T = 12{,}42\text{ h}$) y flujo potencial ($\nabla^2 \phi = 0$) alrededor de rías, islas y espigones.
+   - Secado y anegamiento intermareal dinámico, varamiento en playas, deriva superficial por viento (~3%), barreras absorbentes dibujables, curva de marea y balance de masa por horas.
 
 ## Arquitectura modular
 
-- Cada simulación vive en un motor TypeScript puro completamente desacoplado de React (`WavesEngine`, `EcosystemEngine`, `GlobeEngine`).
+- Cada simulación vive en un motor TypeScript puro completamente desacoplado de React (`WavesEngine`, `EcosystemEngine`, `GlobeEngine`, `TidesEngine`).
 - Un único contenedor ([`LabShell.tsx`](src/shell/LabShell.tsx)) interpreta el contrato [`LabDefinition`](src/core/types.ts) para generar controles, guías, sincronización de URL y código `<iframe>` sin repetir lógica.
 - `Three.js` y los datos geográficos se aíslan en un chunk bajo demanda para mantener ligera la carga inicial.
 

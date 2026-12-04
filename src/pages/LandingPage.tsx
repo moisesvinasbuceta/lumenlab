@@ -213,10 +213,70 @@ function LabLivePreview({ labId }: { labId: LabId }) {
       ctx.stroke();
     };
 
+    const drawTides = (time: number) => {
+      ctx.fillStyle = '#071828';
+      ctx.fillRect(0, 0, w, h);
+
+      // Animated rising/falling intertidal band & Atlantic ria coastline
+      const tideShift = Math.sin(time * 0.9) * 10;
+
+      // North coastline
+      ctx.fillStyle = '#1E2F29';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.24, 0);
+      ctx.lineTo(w, 0);
+      ctx.lineTo(w, h * 0.42);
+      ctx.quadraticCurveTo(w * 0.56, h * 0.34, w * 0.24, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // South coastline
+      ctx.beginPath();
+      ctx.moveTo(w * 0.26, h);
+      ctx.lineTo(w, h);
+      ctx.lineTo(w, h * 0.58);
+      ctx.quadraticCurveTo(w * 0.56, h * 0.68, w * 0.26, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Intertidal shoreline glow oscillating with tide
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.38)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.26 + tideShift * 0.4, h * 0.04);
+      ctx.quadraticCurveTo(w * 0.56, h * 0.35 + tideShift * 0.45, w, h * 0.43);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(w * 0.28 + tideShift * 0.4, h * 0.96);
+      ctx.quadraticCurveTo(w * 0.56, h * 0.66 - tideShift * 0.45, w, h * 0.57);
+      ctx.stroke();
+
+      // Barrier islands at ria mouth
+      ctx.fillStyle = '#253830';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.27, h * 0.36, 7, 16, 0.2, 0, Math.PI * 2);
+      ctx.ellipse(w * 0.29, h * 0.63, 6, 13, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pollutant plume advecting in and out with tide
+      const plumeX = w * 0.48 + Math.sin(time * 0.9) * 52;
+      const plumeY = h * 0.51 + Math.cos(time * 0.7) * 8;
+      const plumeGrad = ctx.createRadialGradient(plumeX, plumeY, 4, plumeX, plumeY, 46);
+      plumeGrad.addColorStop(0, 'rgba(251, 146, 60, 0.92)');
+      plumeGrad.addColorStop(0.5, 'rgba(234, 88, 12, 0.45)');
+      plumeGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
+      ctx.fillStyle = plumeGrad;
+      ctx.beginPath();
+      ctx.ellipse(plumeX, plumeY, 46, 22, -0.12, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
     const tick = () => {
       if (labId === 'waves') drawWaves(t);
       else if (labId === 'ecosystem') drawEcosystem(t);
-      else drawGlobe(t);
+      else if (labId === 'globe') drawGlobe(t);
+      else drawTides(t);
 
       if (!reduced) {
         t += 0.018;
@@ -246,12 +306,12 @@ export function LandingPage({ onOpenLab }: LandingPageProps) {
         </div>
 
         <div className="landing-meta">
-          <span className="tabular">3 módulos activos</span>
+          <span className="tabular">{LABS.length} módulos activos</span>
           <button
             type="button"
             id="hero-quick-start"
             className="btn btn-primary"
-            onClick={() => onOpenLab('waves')}
+            onClick={() => onOpenLab('tides')}
           >
             Entrar al laboratorio
           </button>
@@ -260,14 +320,14 @@ export function LandingPage({ onOpenLab }: LandingPageProps) {
 
       <main className="landing-main">
         <section className="hero">
-          <span className="hero-eyebrow">Plataforma de ciencia interactiva</span>
+          <span className="hero-eyebrow">Plataforma de ciencia e ingeniería interactiva</span>
           <h1 className="hero-title">
             Entiende fenómenos complejos manipulándolos en tiempo real.
           </h1>
           <p className="hero-subtitle">
-            Tres laboratorios interactivos construidos sobre una arquitectura modular:
-            física de ondas con audio en vivo, dinámica de ecosistemas con evolución y un
-            globo terrestre 3D con shaders de nivel del mar y estaciones.
+            Cuatro laboratorios interactivos sobre una arquitectura modular: física de
+            ondas con audio, dinámica de ecosistemas, globo 3D con shaders y dispersión
+            de vertidos en mareas atlánticas (EDP de advección-difusión).
           </p>
         </section>
 
